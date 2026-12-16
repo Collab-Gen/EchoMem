@@ -22,7 +22,7 @@ class SubmissionValidationError(RuntimeError):
 
 
 def count_tokens(text: str) -> int:
-    return len(_ENC.encode(text))
+    return len(_ENC.encode(text, disallowed_special=()))
 
 
 def count_items_tokens(items: list[str]) -> int:

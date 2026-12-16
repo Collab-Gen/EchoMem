@@ -352,7 +352,7 @@ def _bm25_top_indices(docs: list[str], query: str, top_k: int = 30) -> list[int]
 
 
 def _clip_window(text: str, anchor: str, max_tokens: int = 240) -> str:
-    toks = _ENC.encode(text)
+    toks = _ENC.encode(text, disallowed_special=())
     if len(toks) <= max_tokens:
         return text
     sm = difflib.SequenceMatcher(None, text, anchor, autojunk=False)
@@ -360,7 +360,7 @@ def _clip_window(text: str, anchor: str, max_tokens: int = 240) -> str:
     span = max(400, max_tokens * 3)
     start = max(0, m.a - span // 2)
     sub = text[start : start + span]
-    sub_toks = _ENC.encode(sub)
+    sub_toks = _ENC.encode(sub, disallowed_special=())
     return _ENC.decode(sub_toks[:max_tokens]) if len(sub_toks) > max_tokens else sub
 
 
@@ -433,7 +433,7 @@ def score_bhr_conv(
         used_tok = 0
         for idx_c, c_txt in enumerate(top_cands, 1):
             win = _clip_window(c_txt, query_str)
-            tk = len(_ENC.encode(win))
+            tk = len(_ENC.encode(win, disallowed_special=()))
             if idx_c > 5 and used_tok + tk > 6000:
                 break
             lines.append(f"[{idx_c}] {win}")

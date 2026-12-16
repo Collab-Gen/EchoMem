@@ -230,6 +230,6 @@ def embed(texts: list[str], is_query: bool = False, purpose: str = "") -> np.nda
     norms = np.linalg.norm(arr, axis=1, keepdims=True)
     norms[norms == 0] = 1.0
     arr = arr / norms
-    tokens_in = sum(len(_enc.encode(t)) for t in inputs)
+    tokens_in = sum(len(_enc.encode(t, disallowed_special=())) for t in inputs)
     _log(purpose, embed_model, tokens_in, 0, time.time() - t0)
     return arr
