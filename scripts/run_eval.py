@@ -150,6 +150,7 @@ def main() -> int:
 
     os.environ["ECHOMEM_DATA_DIR"] = str(args.data_dir.resolve())
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
+    tag = dataset.split_tag(args.split)
 
     if args.predictions is not None:
         if stages & {"build", "retrieve"}:
@@ -158,7 +159,7 @@ def main() -> int:
         pred_path = args.predictions
     elif args.arm:
         arm_name = args.arm
-        pred_path = args.out_dir / "runs" / arm_name / f"predictions_{args.split}.jsonl"
+        pred_path = args.out_dir / "runs" / arm_name / f"predictions_{tag}.jsonl"
     else:
         ap.error("Provide either `--arm <name>` or `--predictions <file.jsonl>`.")
         return 2
@@ -184,7 +185,7 @@ def main() -> int:
 
     instances = dataset.load_instances(args.data_dir, split=args.split)
     by_id = {row["sample_id"]: row for row in instances}
-    score_paths = {metric: run_dir / f"scores_{metric}_{args.split}.jsonl" for metric in SCORE_FIELDS}
+    score_paths = {metric: run_dir / f"scores_{metric}_{tag}.jsonl" for metric in SCORE_FIELDS}
     active_metrics = {
         metric
         for metric, path in score_paths.items()
@@ -210,7 +211,7 @@ def main() -> int:
     llm_config = client.llm_configuration()
     generate_external = args.predictions is not None and "answer" in stages
     if args.predictions is not None and (generate_external or "e2e" in active_metrics):
-        answer_cache = run_dir / f"answers_cache_{args.split}.jsonl"
+        answer_cache = run_dir / f"answers_cache_{tag}.jsonl"
         _external_answers(by_id, preds, answer_cache, generate=generate_external, llm_config=llm_config)
 
     if generate_external or "judge_e2e" in stages:
@@ -224,7 +225,7 @@ def main() -> int:
             return 1
 
     if generate_external:
-        answer_path = run_dir / f"predictions_with_answers_{args.split}.jsonl"
+        answer_path = run_dir / f"predictions_with_answers_{tag}.jsonl"
         _write_atomic(answer_path, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in preds.values()))
 
     judge_version = hashlib.sha256(Path(evaluator.__file__).read_bytes()).hexdigest()
@@ -291,7 +292,7 @@ def main() -> int:
                 )
                 return 1
         summary = evaluator.aggregate_metrics(instances, scores.get("e2e", {}), scores.get("edr", {}), scores.get("bhr"))
-        summary_path = run_dir / f"summary_{args.split}.json"
+        summary_path = run_dir / f"summary_{tag}.json"
         _write_atomic(summary_path, json.dumps(summary, indent=2, ensure_ascii=False))
         print(json.dumps(summary["overall"], indent=2, ensure_ascii=False))
         print(f"[OK] Summary written to {summary_path}")

@@ -1,6 +1,6 @@
 # EchoMem：面向长期对话助手隐式关联能力的评测基准
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 | [论文 (arXiv:2612.05380)](https://arxiv.org/abs/2612.05380) | [数据集 (Hugging Face)](https://huggingface.co/datasets/cc98-hui/EchoMem)
 
 **EchoMem** 是一个面向长期对话记忆**隐式关联（Implicit Association）**的评测基准与多阶段评估套件，专门考察当用户的新提问**未显式提及**过往相关记忆时，记忆系统与对话助手能否推断潜在关联并恰当调整回答。
 
@@ -110,10 +110,10 @@ export ECHOMEM_EMBED_API_KEY="EMPTY"
 export ECHOMEM_EMBED_MODEL="Qwen3-Embedding-8B"
 ```
 
-使用 `huggingface_hub` 自带的 `hf` CLI 下载数据集至 `./data`（将 `<HF_DATASET_REPO>` 替换为实际发布的仓库 ID）：
+使用 `huggingface_hub` 自带的 `hf` CLI 从 Hugging Face（[`cc98-hui/EchoMem`](https://huggingface.co/datasets/cc98-hui/EchoMem)）下载数据集至 `./data`：
 
 ```bash
-hf download <HF_DATASET_REPO> --repo-type dataset --local-dir ./data
+hf download cc98-hui/EchoMem --repo-type dataset --local-dir ./data
 ```
 
 ### 4.2 内置参考基线与自定义系统接入
@@ -186,3 +186,18 @@ python scripts/run_eval.py \
 - **评测框架代码**：基于 **[MIT License](LICENSE)** 开源。
 - **EchoMem 数据集**：基于 **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)** 协议发布。
   - 历史对话片段（$\mathcal{H}$）与原文证据衍生自 **[BEAM](https://github.com/mohammadtavakoli78/BEAM)** 数据集（Tavakoli et al., ICLR 2026，原数据协议为 CC BY-SA 4.0）。所有人物设定与对话均为合成虚构内容，不涉及任何真实个人隐私。
+
+---
+
+## 6. 引用
+
+如果 EchoMem 对你的研究有帮助，欢迎引用我们的论文：
+
+```bibtex
+@article{hu2026echomem,
+  title={EchoMem: Rethinking Implicit Associations in Long-Term Conversational Assistants},
+  author={Hu, Ruofan and Chen, Weijie and Zhang, Rongsheng and Lin, Yidan and Xu, Shengyang and Lv, Tangjie and Jin, Tao and Zhao, Zhou},
+  journal={arXiv preprint arXiv:2612.05380},
+  year={2026}
+}
+```

@@ -132,3 +132,78 @@ def test_bm25_clip_window_and_prompt_builder():
     )
     assert "[1] Son has severe soy allergy." in prompt
     assert "user: Any glaze ideas?" in prompt
+
+
+def test_split_tag_and_batch_time_anchor(tmp_path: Path):
+    assert dataset.split_tag("all") == "all"
+    assert dataset.split_tag("main_1006") == "main_1006"
+    assert dataset.split_tag("/tmp/subsets/my custom subset.jsonl") == "my_custom_subset"
+
+    chat_file = tmp_path / "dialogues" / "100K" / "1-b01" / "chat.json"
+    chat_file.parent.mkdir(parents=True)
+    chat_file.write_text(
+        json.dumps([{"time_anchor": "2026-01-15", "turns": [[{"role": "user", "content": "Hi"}]]}]),
+        encoding="utf-8",
+    )
+    sessions = dataset.load_dialogue(tmp_path, "100K#1-b01")
+    assert sessions[0]["time_anchor"] == "2026-01-15"
+
+
+def test_end_to_end_cli_dry_run_with_gt_reference(tmp_path: Path, monkeypatch):
+    """Verify build -> retrieve -> verify_submission using gt_reference without any API calls."""
+    import subprocess
+    import sys
+
+    data_dir = tmp_path / "data"
+    chat_file = data_dir / "dialogues" / "100K" / "1-b01" / "chat.json"
+    chat_file.parent.mkdir(parents=True)
+    chat_file.write_text(
+        json.dumps([{"turns": [[{"role": "user", "content": "I am allergic to peanuts."}]]}]),
+        encoding="utf-8",
+    )
+    inst = {
+        "sample_id": "demo_001",
+        "conv_id": "100K#1-b01",
+        "subset": "main_1006",
+        "category": "C",
+        "type": "C1",
+        "target_memory": "User is allergic to peanuts.",
+        "supporting_quote": "I am allergic to peanuts.",
+        "question": "Can I eat pad thai?",
+        "gt_reference_score": 1.0,
+    }
+    custom_split = tmp_path / "custom_sub.jsonl"
+    (data_dir / "instances.jsonl").write_text(json.dumps(inst) + "\n", encoding="utf-8")
+    custom_split.write_text(json.dumps(inst) + "\n", encoding="utf-8")
+
+    out_dir = tmp_path / "out"
+    repo_root = Path(__file__).resolve().parents[1]
+    res = subprocess.run(
+        [
+            sys.executable,
+            str(repo_root / "scripts" / "run_eval.py"),
+            "--arm", "gt_reference",
+            "--data-dir", str(data_dir),
+            "--out-dir", str(out_dir),
+            "--split", str(custom_split),
+            "--stages", "build,retrieve",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    pred_file = out_dir / "runs" / "gt_reference" / "predictions_custom_sub.jsonl"
+    assert pred_file.is_file(), res.stderr
+    res2 = subprocess.run(
+        [
+            sys.executable,
+            str(repo_root / "scripts" / "verify_submission.py"),
+            "--outputs", str(pred_file),
+            "--data-dir", str(data_dir),
+            "--split", str(custom_split),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[OK] Verified 1 unique predictions" in res2.stdout

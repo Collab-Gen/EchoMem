@@ -180,7 +180,7 @@ def llm(
             return resp.choices[0].message.content or ""
         except Exception as e:  # noqa: BLE001
             status = getattr(e, "status_code", None)
-            if isinstance(status, int) and 400 <= status < 500:
+            if isinstance(status, int) and 400 <= status < 500 and status not in (408, 429):
                 raise
             last_err = e
             if attempt < 2:

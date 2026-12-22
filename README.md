@@ -1,6 +1,6 @@
-# EchoMem: Evaluating Implicit Associations in Long-Term Conversational Assistants
+# EchoMem: Rethinking Implicit Associations in Long-Term Conversational Assistants
 
-English | [简体中文](README_zh.md)
+English | [简体中文](README_zh.md) | [Paper (arXiv:2612.05380)](https://arxiv.org/abs/2612.05380) | [Dataset (Hugging Face)](https://huggingface.co/datasets/cc98-hui/EchoMem)
 
 **EchoMem** is a benchmark and multi-stage evaluation suite for **implicit associations** in long-term conversational memory, evaluating scenarios where a past user memory should shape the assistant's current response even though the connection is left unstated in the user's request.
 
@@ -137,10 +137,10 @@ export ECHOMEM_EMBED_API_KEY="EMPTY"
 export ECHOMEM_EMBED_MODEL="Qwen3-Embedding-8B"
 ```
 
-Download the EchoMem dataset from Hugging Face into `./data` (replace `<HF_DATASET_REPO>` with the released Hugging Face dataset ID):
+Download the EchoMem dataset from Hugging Face ([`cc98-hui/EchoMem`](https://huggingface.co/datasets/cc98-hui/EchoMem)) into `./data`:
 
 ```bash
-hf download <HF_DATASET_REPO> --repo-type dataset --local-dir ./data
+hf download cc98-hui/EchoMem --repo-type dataset --local-dir ./data
 ```
 
 ### 4.2 Included Reference Baselines & Plugging In Your Own System
@@ -214,3 +214,18 @@ For external predictions, reruns reuse cached scores only when the inputs to tha
 - **Evaluation Suite Code**: Released under the **[MIT License](LICENSE)**.
 - **EchoMem Dataset**: Released under **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)**.
   - Dialogue history segments ($\mathcal{H}$) and source quotes are derived from the **[BEAM](https://github.com/mohammadtavakoli78/BEAM)** benchmark dataset (*Beyond a Million Tokens: Benchmarking and Enhancing Long-Term Memory in LLMs*, ICLR 2026), licensed under CC BY-SA 4.0. All user personas and dialogues are synthetically generated and contain no real-world personal data.
+
+---
+
+## 6. Citation
+
+If you find EchoMem useful in your research, please cite our paper:
+
+```bibtex
+@article{hu2026echomem,
+  title={EchoMem: Rethinking Implicit Associations in Long-Term Conversational Assistants},
+  author={Hu, Ruofan and Chen, Weijie and Zhang, Rongsheng and Lin, Yidan and Xu, Shengyang and Lv, Tangjie and Jin, Tao and Zhao, Zhou},
+  journal={arXiv preprint arXiv:2612.05380},
+  year={2026}
+}
+```

@@ -74,9 +74,10 @@ def run_pipeline(
     """Run build -> retrieve -> closed-book answer with append-only resume."""
     repo_root = Path(repo_root or Path(__file__).resolve().parents[1])
     out_dir = Path(out_dir)
+    tag = dataset.split_tag(split)
     store_root = out_dir / "stores" / arm_name
-    pred_path = out_dir / "runs" / arm_name / f"predictions_{split}.jsonl"
-    build_log = out_dir / "runs" / arm_name / f"built_{split}.jsonl"
+    pred_path = out_dir / "runs" / arm_name / f"predictions_{tag}.jsonl"
+    build_log = out_dir / "runs" / arm_name / f"built_{tag}.jsonl"
     client.configure_cost_log(out_dir / "runs" / arm_name / "cost_log.jsonl")
 
     arm = load_arm_module(arm_name, repo_root)

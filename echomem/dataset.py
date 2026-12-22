@@ -26,6 +26,15 @@ def _iter_raw_batches(raw: list) -> list[dict]:
     return batches
 
 
+def split_tag(split: str) -> str:
+    """Return a filesystem-safe tag for artifact filenames (supports custom JSONL split paths)."""
+    if split in ("all", "main_1006", "extended_303"):
+        return split
+    stem = Path(split).stem
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("_")
+    return safe or "custom"
+
+
 def dialogue_path(data_dir: Path, conv_id: str) -> Path:
     tier, cid = conv_id.split("#", 1)
     return Path(data_dir) / "dialogues" / tier / cid / "chat.json"
@@ -38,7 +47,7 @@ def load_dialogue(data_dir: Path, conv_id: str) -> list[dict]:
     sessions: list[dict] = []
     for b in _iter_raw_batches(raw):
         messages: list[dict] = []
-        t_anchor = None
+        t_anchor = b.get("time_anchor")
         for turn in b.get("turns", []):
             for msg in turn:
                 if t_anchor is None and msg.get("time_anchor"):
